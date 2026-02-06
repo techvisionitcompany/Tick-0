@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe Pro</title>
+
+<style>
+:root{
+  --bg:#f2f2f2;
+  --text:#222;
+  --cell:#fff;
+  --accent:#4CAF50;
+}
+
+body.dark{
+  --bg:#121212;
+  --text:#fff;
+  --cell:#1e1e1e;
+}
+
+body{
+  margin:0;
+  font-family:Arial;
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.container{
+  text-align:center;
+  max-width:400px;
+  width:95%;
+}
+
+h1{margin-bottom:10px;}
+
+.board{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin:15px 0;
+}
+
+.cell{
+  aspect-ratio:1;
+  font-size:2.5rem;
+  background:var(--cell);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+  border-radius:10px;
+  box-shadow:0 3px 8px rgba(0,0,0,.2);
+  transition:.2s;
+}
+
+.cell:hover{
+  transform:scale(1.05);
+}
+
+.win{
+  background:var(--accent);
+  color:#fff;
+}
+
+.controls button{
+  padding:10px 15px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:16px;
+  background:var(--accent);
+  color:white;
+}
+
+.score{
+  display:flex;
+  justify-content:space-between;
+  margin-top:10px;
+  font-weight:bold;
+}
+
+.toggle{
+  margin-top:10px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>⭕ Tic Tac Toe ❌</h1>
+  <h3 id="status">Player X Turn</h3>
+
+  <div class="board" id="board"></div>
+
+  <div class="controls">
+    <button onclick="resetGame()">Reset</button>
+    <button onclick="newGame()">New Game</button>
+  </div>
+
+  <div class="score">
+    <div>X Score: <span id="xScore">0</span></div>
+    <div>O Score: <span id="oScore">0</span></div>
+  </div>
+
+  <div class="toggle" onclick="toggleMode()">🌙 Toggle Dark Mode</div>
+</div>
+
+<script>
+const board = document.getElementById("board");
+const statusText = document.getElementById("status");
+let cells = [];
+let currentPlayer = "X";
+let gameActive = true;
+let xScore=0,oScore=0;
+
+const winCombos=[
+[0,1,2],[3,4,5],[6,7,8],
+[0,3,6],[1,4,7],[2,5,8],
+[0,4,8],[2,4,6]
+];
+
+// Create board
+for(let i=0;i<9;i++){
+  const cell=document.createElement("div");
+  cell.classList.add("cell");
+  cell.addEventListener("click",()=>makeMove(i));
+  board.appendChild(cell);
+  cells.push(cell);
+}
+
+function makeMove(i){
+  if(!gameActive || cells[i].textContent!="") return;
+
+  cells[i].textContent=currentPlayer;
+  checkWinner();
+  currentPlayer = currentPlayer==="X"?"O":"X";
+  if(gameActive)
+    statusText.textContent=`Player ${currentPlayer} Turn`;
+}
+
+function checkWinner(){
+  for(let combo of winCombos){
+    const [a,b,c]=combo;
+    if(
+      cells[a].textContent &&
+      cells[a].textContent===cells[b].textContent &&
+      cells[a].textContent===cells[c].textContent
+    ){
+      combo.forEach(i=>cells[i].classList.add("win"));
+      statusText.textContent=`🎉 Player ${cells[a].textContent} Wins!`;
+      updateScore(cells[a].textContent);
+      gameActive=false;
+      return;
+    }
+  }
+
+  if(cells.every(c=>c.textContent!="")){
+    statusText.textContent="🤝 Draw!";
+    gameActive=false;
+  }
+}
+
+function updateScore(winner){
+  if(winner==="X"){
+    xScore++;
+    document.getElementById("xScore").textContent=xScore;
+  } else{
+    oScore++;
+    document.getElementById("oScore").textContent=oScore;
+  }
+}
+
+function resetGame(){
+  cells.forEach(c=>{
+    c.textContent="";
+    c.classList.remove("win");
+  });
+  gameActive=true;
+  currentPlayer="X";
+  statusText.textContent="Player X Turn";
+}
+
+function newGame(){
+  resetGame();
+  xScore=0;oScore=0;
+  document.getElementById("xScore").textContent=0;
+  document.getElementById("oScore").textContent=0;
+}
+
+function toggleMode(){
+  document.body.classList.toggle("dark");
+}
+</script>
+
+</body>
+</html>
